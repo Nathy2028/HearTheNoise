@@ -1,0 +1,157 @@
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  /* mobile-native: the bar paints under the status bar / notch; its content starts below it. */
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/*
+ * Compact state, With skill: the background layer fades in and the content
+ * slides up with transform. Nothing that triggers layout is animated.
+ */
+.bg {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(4rem + env(safe-area-inset-top, 0px));
+  /* Opaque enough to stay ink-black over the paper sections, not muddy grey. */
+  background: rgb(7 10 10 / 0.9);
+  border-bottom: 1px solid rgb(185 227 214 / 0.08);
+  pointer-events: none;
+  opacity: 0;
+  /* emil: exits ~20% faster — the destination state's rule sets the duration. */
+  transition: opacity var(--dur-ui-exit) var(--ease-out);
+}
+
+.inner {
+  /* Positioned so it stacks above the (absolutely positioned) background layer. */
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 5.5rem;
+  padding: 0 var(--gutter);
+  transition: transform var(--dur-ui-exit) var(--ease-out);
+}
+
+.nav[data-scrolled='true'] .bg {
+  opacity: 1;
+  transition-duration: var(--dur-ui);
+  /*
+   * review-animations: the blur only exists while the bar is visible. An invisible layer with
+   * backdrop-filter still re-blurs the animating 3D canvas under it every frame.
+   */
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.nav[data-scrolled='true'] .inner {
+  /* Re-centre the content inside the 4rem bar: (5.5 − 4) / 2. */
+  transform: translateY(-0.75rem);
+  transition-duration: var(--dur-ui);
+}
+
+.links {
+  display: flex;
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0;
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: var(--paper);
+}
+
+.link::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--teal-400);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link {
+    transition: color var(--dur-micro) var(--ease-hover);
+  }
+  .link:hover {
+    color: var(--teal-200);
+  }
+}
+
+.logo {
+  display: block;
+  padding: 0.25rem;
+  transition: transform var(--dur-ui-exit) var(--ease-out);
+}
+
+.nav[data-scrolled='true'] .logo {
+  transform: scale(0.88);
+  transition-duration: var(--dur-ui);
+}
+
+.wordmark {
+  display: block;
+  width: auto;
+  height: 1.75rem;
+}
+
+.end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Reduced motion: keep the fade, drop the movement. */
+:root[data-reduced='true'] .inner,
+:root[data-reduced='true'] .logo {
+  transition: none;
+}
+
+/* Without skill: animates height, padding and the logo's height, slow and linear. */
+:root[data-motion='noskill'] .bg {
+  height: 100%;
+  transition: all 700ms linear;
+}
+:root[data-motion='noskill'] .inner {
+  transform: none;
+  transition:
+    height 700ms linear,
+    padding 700ms linear;
+}
+:root[data-motion='noskill'] .nav[data-scrolled='true'] .inner {
+  height: 4rem;
+  padding-top: 0.25rem;
+}
+:root[data-motion='noskill'] .logo {
+  transform: none;
+}
+:root[data-motion='noskill'] .wordmark {
+  transition: height 700ms linear;
+}
+:root[data-motion='noskill'] .nav[data-scrolled='true'] .wordmark {
+  height: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .links {
+    display: none;
+  }
+  .inner {
+    grid-template-columns: 1fr auto;
+  }
+  .logo {
+    justify-self: start;
+    transform-origin: left center;
+  }
+  .wordmark {
+    height: 1.5rem;
+  }
+}

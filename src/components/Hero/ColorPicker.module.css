@@ -1,0 +1,105 @@
+.picker {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.swatch {
+  position: relative;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+/* emil: pressable things confirm the press — subtle, 0.95–0.98. */
+:root[data-motion='skill'] .swatch:active {
+  transform: scale(0.95);
+}
+
+.dot {
+  position: absolute;
+  inset: 6px;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 6px 18px rgb(0 0 0 / 0.45);
+}
+
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  border: 2px solid var(--teal-400);
+  pointer-events: none;
+  /* Moving on screen → ease-in-out (MOTION-PLAN §3). */
+  transition: transform var(--dur-ui) var(--ease-in-out);
+}
+
+:root[data-motion='noskill'] .ring {
+  transition:
+    top 800ms linear,
+    left 800ms linear;
+}
+
+.tip {
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  /* emil: popovers scale from their trigger, not from centre. */
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.tip[data-starting-style],
+.tip[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.tip[data-ending-style] {
+  transition-duration: var(--dur-micro-exit);
+}
+
+/* emil: once the group is warm, skip the animation entirely. */
+:root[data-motion='skill'] .tip[data-instant] {
+  transition-duration: 0ms;
+}
+
+:root[data-motion='noskill'] .tip[data-starting-style],
+:root[data-motion='noskill'] .tip[data-ending-style] {
+  transform: scale(0);
+}
+
+@media (max-width: 640px) {
+  .picker {
+    grid-auto-flow: column;
+    /* Shrink to the swatches so the ring's offset starts at the first one. */
+    width: max-content;
+    margin-inline: auto;
+    gap: 0.5rem;
+  }
+  /* break-ui: five finishes must still fit a 320px screen. 2.75rem keeps the 44px touch target. */
+  .swatch,
+  .ring {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .dot {
+    inset: 5px;
+  }
+}

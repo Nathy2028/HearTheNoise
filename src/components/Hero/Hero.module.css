@@ -1,0 +1,206 @@
+.hero {
+  /* Room kept on the right for the colour picker, so long headlines never run under it. */
+  --picker-col: 5rem;
+  position: relative;
+  min-height: 100svh;
+  padding: 6rem var(--gutter) clamp(7rem, 16vh, 9rem);
+  display: grid;
+  align-content: center;
+  overflow: clip;
+  isolation: isolate;
+  /* A faint teal bloom behind the product separates it from the black. */
+  background: radial-gradient(ellipse 42% 46% at 50% 52%, rgb(47 127 118 / 0.22), transparent 70%);
+}
+
+/* Headline, star and picker share one box so they position against the type. */
+.poster {
+  position: relative;
+  z-index: 0;
+}
+
+.headline {
+  margin: 0;
+  display: grid;
+  font-family: var(--font-display);
+  font-weight: 400;
+  /*
+   * break-ui: poster size, fitted to the longest line (--chars, set from the copy).
+   * Instrument Serif caps average ~0.44em per character including spaces.
+   */
+  width: calc(100% - var(--picker-col));
+  font-size: min(
+    clamp(4.25rem, 19vw, 21rem),
+    calc((100vw - 2 * var(--gutter) - var(--picker-col)) / (var(--chars, 8) * 0.44))
+  );
+  line-height: 0.8;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+/* Each line rises inside its own mask. Padding + negative margin give the caps room so they aren't clipped. */
+.mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.1em 0.06em 0.02em;
+  margin: -0.1em -0.06em -0.02em;
+  justify-self: start;
+}
+
+.maskEnd {
+  justify-self: end;
+}
+
+.line {
+  display: block;
+  white-space: nowrap;
+}
+
+.star {
+  position: absolute;
+  left: 13%;
+  top: 50%;
+  width: clamp(3.5rem, 8vw, 8.5rem);
+  aspect-ratio: 1;
+  translate: 0 -42%;
+  fill: var(--teal-400);
+  pointer-events: none;
+}
+
+.star svg {
+  width: 100%;
+  height: 100%;
+}
+
+.hero[data-picker='false'] {
+  --picker-col: 0rem;
+}
+
+/* Picker sits in its own column to the right of the type, centred on it. */
+.pickerSlot {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.stage {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(1040px, 94vw);
+  height: min(88svh, 920px);
+}
+
+.copy {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  bottom: clamp(4.5rem, 11vh, 6rem);
+  display: grid;
+  gap: 1.1rem;
+}
+
+.sub {
+  margin: 0;
+  max-width: 22ch;
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  line-height: 1.35;
+  color: var(--teal-200);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.meta {
+  position: absolute;
+  z-index: 2;
+  right: var(--gutter);
+  bottom: clamp(4.5rem, 11vh, 6rem);
+  margin: 0;
+  /* break-ui: a long editorial label wraps on the right instead of running into the product. */
+  max-width: 24ch;
+  text-align: right;
+  text-wrap: balance;
+  line-height: 1.6;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--teal-200);
+}
+
+.edge {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: clamp(28px, 4.5vw, 64px);
+  pointer-events: none;
+}
+
+/* Tablet: CTAs and label still fit under the model; give the copy less width. */
+@media (max-width: 1024px) {
+  .copy {
+    bottom: 5rem;
+  }
+  .meta {
+    bottom: 5.4rem;
+  }
+}
+
+/* Phone: the 3D goes on top, the type below it, the picker becomes a row. */
+@media (max-width: 640px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 4.75rem var(--gutter) 6.5rem;
+    background: radial-gradient(ellipse 80% 30% at 50% 26%, rgb(47 127 118 / 0.24), transparent 70%);
+  }
+  .stage {
+    position: relative;
+    order: 0;
+    left: auto;
+    top: auto;
+    translate: none;
+    width: calc(100% + 2 * var(--gutter));
+    margin: 0 calc(-1 * var(--gutter)) -9svh;
+    height: 52svh;
+  }
+  .poster {
+    order: 1;
+  }
+  .hero {
+    --picker-col: 0rem;
+  }
+  .headline {
+    font-size: min(23vw, calc((100vw - 2 * var(--gutter)) / (var(--chars, 8) * 0.44)));
+  }
+  .star {
+    left: 4%;
+    width: 3.25rem;
+  }
+  .pickerSlot {
+    position: static;
+    translate: none;
+    margin-top: 1.5rem;
+  }
+  .copy {
+    order: 2;
+    position: static;
+    margin-top: 1.75rem;
+  }
+  .meta {
+    order: 3;
+    position: static;
+    margin-top: 1.5rem;
+    text-align: left;
+  }
+}

@@ -1,0 +1,18 @@
+.stage {
+  position: relative;
+  cursor: grab;
+  /* gestures: let the browser keep vertical scroll; horizontal drags rotate. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.grabbing {
+  cursor: grabbing;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+}

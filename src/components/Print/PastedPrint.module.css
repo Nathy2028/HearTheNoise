@@ -1,0 +1,46 @@
+.print {
+  position: relative;
+  margin: 0;
+  padding: clamp(0.35rem, 0.6vw, 0.6rem);
+  background: #f3f1ea;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.14),
+    0 22px 48px rgb(0 0 0 / 0.32);
+}
+
+.print img {
+  width: 100%;
+  height: auto;
+}
+
+.tape {
+  position: absolute;
+  width: clamp(3.5rem, 7vw, 6.5rem);
+  height: clamp(1.1rem, 1.8vw, 1.7rem);
+  background: var(--tape);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.08);
+  clip-path: polygon(
+    0 12%, 6% 0, 12% 10%, 18% 2%, 82% 0, 88% 9%, 94% 1%, 100% 14%,
+    100% 86%, 94% 100%, 88% 90%, 82% 100%, 18% 98%, 12% 88%, 6% 100%, 0 88%
+  );
+}
+.tl {
+  top: -0.7rem;
+  left: -1.3rem;
+  rotate: -38deg;
+}
+.tr {
+  top: -0.7rem;
+  right: -1.3rem;
+  rotate: 36deg;
+}
+.bl {
+  bottom: -0.7rem;
+  left: -1.3rem;
+  rotate: 32deg;
+}
+.br {
+  bottom: -0.7rem;
+  right: -1.3rem;
+  rotate: -34deg;
+}

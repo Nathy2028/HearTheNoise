@@ -1,0 +1,215 @@
+.section {
+  position: relative;
+  padding: clamp(5rem, 10vw, 8rem) var(--gutter) clamp(7rem, 12vw, 10rem);
+  background: var(--paper);
+  color: var(--ink);
+  overflow: clip;
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: 1fr minmax(16rem, 30rem);
+  align-items: end;
+  gap: 2rem;
+  max-width: 1320px;
+  margin: 0 auto clamp(2rem, 5vw, 4rem);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.5rem, 10vw, 10rem);
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.body {
+  margin: 0;
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.5;
+  color: #2b302f;
+}
+
+/* Everything on the board is positioned in % of the board, so it scales as one poster. */
+.board {
+  position: relative;
+  max-width: 1320px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 10;
+}
+
+.sheet {
+  position: absolute;
+  left: 7%;
+  top: 3%;
+  width: 74%;
+  height: 92%;
+  fill: var(--teal-600);
+}
+
+.photo {
+  position: absolute;
+  margin: 0;
+  padding: clamp(0.25rem, 0.5vw, 0.5rem);
+  background: #f3f1ea;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.12),
+    0 16px 34px rgb(0 0 0 / 0.22);
+}
+
+.photo img {
+  width: 100%;
+  height: auto;
+}
+
+.p04 {
+  left: 5%;
+  top: 13%;
+  width: 50%;
+  z-index: 1;
+}
+.p03 {
+  left: 59%;
+  top: 2%;
+  width: 19%;
+  z-index: 2;
+}
+.p01 {
+  left: 71%;
+  top: 52%;
+  width: 26%;
+  z-index: 3;
+}
+.p02 {
+  left: 46%;
+  top: 58%;
+  width: 13%;
+  z-index: 4;
+}
+
+/* Translucent tape with torn ends. */
+.tape {
+  position: absolute;
+  width: clamp(3rem, 6vw, 5.5rem);
+  height: clamp(1rem, 1.6vw, 1.5rem);
+  background: var(--tape);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.08);
+  clip-path: polygon(
+    0 12%, 6% 0, 12% 10%, 18% 2%, 82% 0, 88% 9%, 94% 1%, 100% 14%,
+    100% 86%, 94% 100%, 88% 90%, 82% 100%, 18% 98%, 12% 88%, 6% 100%, 0 88%
+  );
+}
+.tl {
+  top: -0.6rem;
+  left: -1.2rem;
+  rotate: -38deg;
+}
+.tr {
+  top: -0.6rem;
+  right: -1.2rem;
+  rotate: 36deg;
+}
+.bl {
+  bottom: -0.6rem;
+  left: -1.2rem;
+  rotate: 32deg;
+}
+.br {
+  bottom: -0.6rem;
+  right: -1.2rem;
+  rotate: -34deg;
+}
+
+.scribbles {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #161a1a;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.note {
+  position: absolute;
+  z-index: 6;
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: clamp(0.85rem, 1.5vw, 1.3rem);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.noteNight {
+  left: 79%;
+  top: 9%;
+  rotate: 6deg;
+}
+
+.noteFront {
+  left: 1%;
+  top: 95%;
+  rotate: -5deg;
+}
+
+.edge {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: clamp(28px, 4.5vw, 64px);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .intro {
+    grid-template-columns: 1fr;
+  }
+  .board {
+    aspect-ratio: 3 / 4;
+  }
+  .sheet {
+    left: 2%;
+    top: 4%;
+    width: 94%;
+    height: 90%;
+  }
+  .p04 {
+    left: 3%;
+    top: 7%;
+    width: 78%;
+  }
+  .p03 {
+    left: 64%;
+    top: 30%;
+    width: 33%;
+  }
+  .p01 {
+    left: 5%;
+    top: 62%;
+    width: 52%;
+  }
+  .p02 {
+    left: 54%;
+    top: 70%;
+    width: 24%;
+  }
+  /* The pencil marks are drawn for the wide poster; on a phone only the notes stay. */
+  .scribbles {
+    display: none;
+  }
+  .noteNight {
+    left: 58%;
+    top: 1%;
+  }
+  .noteFront {
+    left: 4%;
+    top: 96%;
+  }
+}

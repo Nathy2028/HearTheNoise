@@ -1,0 +1,53 @@
+:root {
+  /* Palette — teal is the only accent. */
+  --ink: #070a0a;
+  --ink-2: #0f1716;
+  --teal-900: #12302d;
+  --teal-600: #2f7f76;
+  --teal-400: #5fb8a8;
+  --teal-200: #b9e3d6;
+  --paper: #e8e4d8;
+  --tape: rgba(190, 225, 230, 0.55);
+
+  --font-display: 'Instrument Serif', 'Times New Roman', serif;
+  --font-hand: 'Rock Salt', cursive;
+  --font-body: 'Space Grotesk Variable', system-ui, sans-serif;
+
+  /* mobile-native: in landscape, side gutters also clear the notch (env() is 0 elsewhere). */
+  --gutter: max(clamp(1rem, 3vw, 2.5rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+}
+
+/*
+ * Motion tokens. The switch sets data-motion on <html>; CSS and JS
+ * (src/motion/config.ts) carry the same numbers.
+ */
+:root,
+:root[data-motion='skill'] {
+  /* emil: custom curves — built-in CSS easings lack punch. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-hover: ease;
+  /* emil: press 100–160ms, UI under 300ms. */
+  --dur-press: 140ms;
+  --dur-micro: 150ms;
+  --dur-micro-exit: 120ms;
+  --dur-ui: 220ms;
+  /* emil: exits ~20% faster than entrances. */
+  --dur-ui-exit: 176ms;
+  --dur-reveal: 400ms;
+  /* emil: buttons scale to 0.97 on :active. */
+  --press-scale: 0.97;
+}
+
+:root[data-motion='noskill'] {
+  --ease-out: ease-in;
+  --ease-in-out: linear;
+  --ease-hover: linear;
+  --dur-press: 0ms;
+  --dur-micro: 700ms;
+  --dur-micro-exit: 700ms;
+  --dur-ui: 800ms;
+  --dur-ui-exit: 800ms;
+  --dur-reveal: 900ms;
+  --press-scale: 1;
+}

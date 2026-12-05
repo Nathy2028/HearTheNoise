@@ -1,0 +1,32 @@
+{
+  "01": {
+    "src": "/photos/01.webp",
+    "width": 1600,
+    "height": 1064
+  },
+  "02": {
+    "src": "/photos/02.webp",
+    "width": 584,
+    "height": 936
+  },
+  "03": {
+    "src": "/photos/03.webp",
+    "width": 1179,
+    "height": 2270
+  },
+  "04": {
+    "src": "/photos/04.webp",
+    "width": 1600,
+    "height": 1391
+  },
+  "05": {
+    "src": "/photos/05.webp",
+    "width": 1600,
+    "height": 1200
+  },
+  "06": {
+    "src": "/photos/06.webp",
+    "width": 1600,
+    "height": 1200
+  }
+}

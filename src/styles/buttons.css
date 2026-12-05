@@ -1,0 +1,75 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.875rem;
+  padding: 0 1.35rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* emil: name the properties — never `transition: all`. */
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-hover),
+    border-color var(--dur-micro) var(--ease-hover);
+}
+
+.btn-sm {
+  height: 2.375rem;
+  padding: 0 1.1rem;
+  font-size: 0.875rem;
+}
+
+.btn-primary {
+  background: var(--teal-400);
+  color: var(--ink);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--paper);
+  border-color: rgb(232 228 216 / 0.35);
+}
+
+.btn svg {
+  width: 0.8em;
+  height: 0.8em;
+  fill: currentColor;
+}
+
+/* emil: buttons scale to 0.97 on press — the UI confirms it heard you. */
+:root[data-motion='skill'] .btn:active {
+  transform: scale(var(--press-scale));
+}
+
+/* emil: hover only where hover is real; touch fires phantom hovers that stick. */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-motion='skill'] .btn-primary:hover {
+    background: var(--teal-200);
+  }
+  :root[data-motion='skill'] .btn-secondary:hover {
+    border-color: var(--paper);
+    background: rgb(232 228 216 / 0.06);
+  }
+}
+
+/* Without skill: `transition: all`, slow and linear, no press state, hover ungated (sticks on touch). */
+:root[data-motion='noskill'] .btn {
+  transition: all 600ms linear;
+}
+:root[data-motion='noskill'] .btn-primary:hover {
+  background: var(--teal-200);
+}
+:root[data-motion='noskill'] .btn-secondary:hover {
+  border-color: var(--paper);
+  background: rgb(232 228 216 / 0.06);
+}

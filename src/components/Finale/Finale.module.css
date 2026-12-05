@@ -1,0 +1,136 @@
+.cta {
+  position: relative;
+  isolation: isolate;
+  min-height: min(92svh, 860px);
+  display: grid;
+  align-items: center;
+  padding: clamp(6rem, 12vw, 9rem) var(--gutter);
+  background: var(--paper);
+  color: var(--ink);
+  /* break-ui: the print's tape pokes past the viewport at 320px; never let it add sideways scroll. */
+  overflow-x: clip;
+}
+
+/* The tear belongs to the boundary above: it hangs over the dark section. */
+.edge {
+  position: absolute;
+  left: 0;
+  top: calc(-1 * clamp(28px, 4.5vw, 64px) + 1px);
+  width: 100%;
+  height: clamp(28px, 4.5vw, 64px);
+  pointer-events: none;
+}
+
+/* Text on the left, the 06 print taped on the right — the headline overlaps its edge, poster-style. */
+.inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  max-width: 1320px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.text {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+}
+
+.print {
+  grid-column: 2;
+  grid-row: 1;
+  z-index: 1;
+  width: 104%;
+  margin-left: -2%;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(4.5rem, 15vw, 15rem);
+  line-height: 0.82;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.sub {
+  margin: 0;
+  max-width: 30ch;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.45;
+  color: #2b302f;
+}
+
+.footer {
+  /* Room for the fixed mode switch, plus the home indicator on notched phones. */
+  padding: 3rem var(--gutter) calc(6.5rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgb(185 227 214 / 0.1);
+}
+
+.footTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 1320px;
+  margin: 0 auto 2rem;
+}
+
+.wordmark {
+  height: 1.75rem;
+  width: auto;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.links a {
+  color: var(--teal-200);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .links a {
+    transition: color var(--dur-micro) var(--ease-hover);
+  }
+  .links a:hover {
+    color: var(--paper);
+  }
+}
+
+.legal {
+  max-width: 1320px;
+  margin: 0 auto;
+  font-size: 0.8rem;
+  color: rgb(185 227 214 / 0.6);
+}
+
+@media (max-width: 760px) {
+  .inner {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+  .print {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    margin-left: 0;
+  }
+  .text {
+    grid-row: 2;
+  }
+}

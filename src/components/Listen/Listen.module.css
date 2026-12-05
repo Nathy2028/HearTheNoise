@@ -1,0 +1,130 @@
+.section {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr minmax(20rem, 34rem);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(4rem, 9vw, 7rem) var(--gutter) clamp(7rem, 12vw, 10rem);
+}
+
+.title {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.5rem, 10vw, 9rem);
+  line-height: 0.82;
+  text-transform: uppercase;
+}
+
+.body {
+  margin: 0;
+  max-width: 36ch;
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.5;
+  color: var(--teal-200);
+}
+
+.player {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'meta play'
+    'eq eq';
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: var(--ink-2);
+  border: 1px solid rgb(185 227 214 / 0.1);
+  border-radius: 14px;
+}
+
+.meta {
+  grid-area: meta;
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0; /* let long titles shrink instead of squeezing the play button */
+}
+
+.meta p {
+  margin: 0;
+}
+
+.now {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--teal-400);
+}
+
+.track {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 5vw, 2rem);
+  line-height: 1.05;
+  color: var(--paper);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.artist {
+  font-size: 0.85rem;
+  color: var(--teal-200);
+}
+
+.play {
+  grid-area: play;
+  flex-shrink: 0;
+  position: relative;
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.icon {
+  position: absolute;
+  inset: 0;
+  width: 1.6rem !important;
+  height: 1.6rem !important;
+  margin: auto;
+  fill: var(--ink);
+}
+
+.eq {
+  grid-area: eq;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 7rem;
+}
+
+.bar {
+  flex: 1;
+  height: 100%;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(to top, var(--teal-600), var(--teal-400));
+  transform-origin: bottom;
+  transform: scaleY(0.06);
+}
+
+/* While playing, frames are written directly — a transition would make the bars trail the sound. */
+:root[data-motion='skill'] .eq[data-playing='false'] .bar {
+  transition: transform 200ms var(--ease-out);
+}
+
+/* Without skill: height, with a slow linear transition the whole time. */
+:root[data-motion='noskill'] .bar {
+  height: 6%;
+  transform: none;
+  transition: height 600ms linear;
+}
+
+@media (max-width: 860px) {
+  .section {
+    grid-template-columns: 1fr;
+  }
+}
