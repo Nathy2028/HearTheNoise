@@ -26,8 +26,13 @@
   position: absolute;
   inset: 6px;
   border-radius: inherit;
+  /*
+   * A resting outline so a dark finish (Midnight, #171b1f) still reads against the #070a0a page.
+   * Paper at 40% over the Midnight dot lands ≈ 3.8:1 against the page — above the 3:1 WCAG asks of a control's edge —
+   * and stays a quiet hairline on Teal and Bone.
+   */
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    inset 0 0 0 1.5px rgb(237 234 226 / 0.4),
     0 6px 18px rgb(0 0 0 / 0.45);
 }
 

@@ -127,7 +127,7 @@ Fin: ~670 ms. Los saltos se acortan (120 → 180 → 40 ms): se lee como una ola
 - Solo `transform` y `opacity` (más `clip-path` y `stroke-dashoffset` en los casos indicados).
 - Canvas con `dpr={[1, 2]}`. El render loop se detiene cuando el hero no está a la vista (o con reduced motion) y se reactiva con el arrastre o el cambio de color.
 - Arrastre, parallax y ecualizador escriben con motion values o directamente en el estilo/objeto: **nunca estado de React por frame** (salvo en el modo Without skill, a propósito).
-- Las fotos se convierten a `.webp` (máximo 1600 px de ancho; `02.jpg` queda en su tamaño) y llevan `width`/`height`, así que no hay saltos de layout al cargarlas.
+- Las fotos se convierten a `.webp` sin pérdida, cada una al doble del ancho máximo con que se muestra (ver `PHOTOS` en `scripts/optimize-photos.mjs`), y llevan `width`/`height`, así que no hay saltos de layout al cargarlas.
 
 ---
 

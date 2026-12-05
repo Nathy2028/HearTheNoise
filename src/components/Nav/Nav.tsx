@@ -3,10 +3,12 @@ import { preorder } from '../../lib/preorder'
 import { Wordmark } from './Wordmark'
 import styles from './Nav.module.css'
 
+// Every link lands on a real section, in page order. (There was a "Tour" link, but the page has
+// no tour section — it only matched the collage's id by accident.)
 const LINKS = [
-  { label: 'Sound', href: '#listen' },
   { label: 'Colors', href: '#top' },
-  { label: 'Tour', href: '#tour' },
+  { label: 'Specs', href: '#specs' },
+  { label: 'Sound', href: '#listen' },
 ]
 
 export function Nav() {

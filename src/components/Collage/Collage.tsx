@@ -56,7 +56,7 @@ export function Collage() {
     : { duration: scribble.duration, ease: scribble.ease, delay: scribble.delay }
 
   return (
-    <section id="tour" className={styles.section} aria-labelledby="pit-title">
+    <section id="pit" className={styles.section} aria-labelledby="pit-title">
       <div className={styles.intro}>
         <h2 id="pit-title" className={styles.title}>
           Made for <br />

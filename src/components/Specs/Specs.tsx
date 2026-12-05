@@ -18,7 +18,7 @@ export function Specs() {
   const specs = useContent().content.specs.slice(0, LIMITS.specs)
 
   return (
-    <section className={styles.section} aria-labelledby="specs-title">
+    <section id="specs" className={styles.section} aria-labelledby="specs-title">
       <div className={styles.head}>
         <div className={styles.headText}>
           <p className={styles.kicker}>STATIC One — spec sheet</p>

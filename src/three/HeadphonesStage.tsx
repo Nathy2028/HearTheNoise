@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Environment, Lightformer } from '@react-three/drei'
+import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
 import { animate, useAnimate, useMotionValue, useSpring, type MotionValue } from 'motion/react'
 import type { Group } from 'three'
 import clsx from 'clsx'
@@ -19,6 +19,29 @@ const REST = { spin: 0.62, tilt: 0.16 }
 const DRAG_K = 0.009
 const TILT_LIMIT = 0.44
 const GLB_URL = '/models/headphones.glb'
+
+/**
+ * animation-performance: true when WebGL would run on the CPU (no GPU, blocklisted driver,
+ * hardware acceleration turned off). Measured there, one frame of this scene at DPR 2 with
+ * MSAA took ~250ms — the 2–4fps the page showed in another browser. `failIfMajorPerformanceCaveat`
+ * is the browser's own answer; the renderer string catches the ones that don't report it.
+ */
+let softwareGL: boolean | undefined
+function isSoftwareGL() {
+  if (softwareGL !== undefined) return softwareGL
+  try {
+    const canvas = document.createElement('canvas')
+    const gl = canvas.getContext('webgl', { failIfMajorPerformanceCaveat: true })
+    if (!gl) return (softwareGL = true)
+    const info = gl.getExtension('WEBGL_debug_renderer_info')
+    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ''
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    softwareGL = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(renderer)
+  } catch {
+    softwareGL = true
+  }
+  return softwareGL
+}
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const wrapAngle = (a: number) => a - TAU * Math.round(a / TAU)
@@ -45,11 +68,13 @@ interface SceneProps {
   parX: MotionValue<number>
   parY: MotionValue<number>
   bob: boolean
+  /** Software WebGL: every frame costs ~100ms of CPU. */
+  lowPower: boolean
   useGlb: boolean
   onFirstFrame: () => void
 }
 
-function Scene({ colorway, system, spin, tilt, parX, parY, bob, useGlb, onFirstFrame }: SceneProps) {
+function Scene({ colorway, system, spin, tilt, parX, parY, bob, lowPower, useGlb, onFirstFrame }: SceneProps) {
   const rendered = useRef(false)
   const invalidate = useThree((s) => s.invalidate)
   const geometries = useMemo(() => buildGeometries(), [])
@@ -61,10 +86,17 @@ function Scene({ colorway, system, spin, tilt, parX, parY, bob, useGlb, onFirstF
   const spinRef = useRef<Group>(null)
 
   // On-demand frameloop: any motion value change asks for a frame.
+  // (While the hero is off screen the loop is 'never', and R3F ignores these requests.)
   useEffect(() => {
     const offs = [spin, tilt, parX, parY].map((v) => v.on('change', () => invalidate()))
     return () => offs.forEach((off) => off())
   }, [spin, tilt, parX, parY, invalidate])
+
+  // Coming back on screen: draw once, in case the colourway changed while it was paused.
+  const frameloop = useThree((s) => s.frameloop)
+  useEffect(() => {
+    invalidate()
+  }, [frameloop, invalidate])
 
   // Colourway crossfade (≈250ms, `ease` — it's a colour change, not movement).
   const firstRun = useRef(true)
@@ -75,6 +107,13 @@ function Scene({ colorway, system, spin, tilt, parX, parY, bob, useGlb, onFirstF
       return
     }
     const from = snapshotColours(materials)
+    // review-animations: on software WebGL the 250ms fade drew in ~5 visible steps (measured).
+    // A crossfade that stutters reads as broken; one clean swap doesn't.
+    if (lowPower) {
+      applyColours(materials, from, to, 1)
+      invalidate()
+      return
+    }
     const controls = animate(0, 1, {
       duration: system.dur.colour,
       ease: system.ease.hover,
@@ -84,7 +123,7 @@ function Scene({ colorway, system, spin, tilt, parX, parY, bob, useGlb, onFirstF
       },
     })
     return () => controls.stop()
-  }, [colorway, materials, system, invalidate])
+  }, [colorway, materials, system, lowPower, invalidate])
 
   useFrame((state) => {
     if (!rendered.current) {
@@ -180,6 +219,11 @@ export function HeadphonesStage({ colorway, className }: StageProps) {
   const locked = useRef(false)
   const [grabbing, setGrabbing] = useState(false)
   const [inView, setInView] = useState(true)
+  const inViewRef = useRef(true)
+  // Software WebGL: render only on interaction (no idle float, no parallax), 1× pixels, no MSAA.
+  const [lowPower] = useState(isSoftwareGL)
+  // Slow GPU: drei's monitor drops to 1× pixels while the frame rate is below the display's.
+  const [dpr, setDpr] = useState(1.5)
 
   // review-animations: never scale in an empty canvas. The entrance waits for the first
   // WebGL frame (shader compile can take a few hundred ms on first load), then starts on
@@ -203,28 +247,35 @@ export function HeadphonesStage({ colorway, className }: StageProps) {
     )
   }, [replayKey, system, reduced, scope, animateScope, firstFrame])
 
-  // Pause the render loop when the hero is off screen.
+  // Stop the render loop when the hero is off screen. animation-performance: this used to switch
+  // to 'demand', but every pointer move still invalidated the canvas through the parallax, so it
+  // kept drawing (~4,300 draw calls/s measured while parked on the collage). 'never' really stops it.
   useEffect(() => {
     const el = scope.current
     if (!el) return
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting))
+    const io = new IntersectionObserver(([entry]) => {
+      inViewRef.current = entry.isIntersecting
+      setInView(entry.isIntersecting)
+    })
     io.observe(el)
     return () => io.disconnect()
   }, [scope])
 
-  // Idle parallax: fine pointers only (touch has no hover to follow), off under reduced motion.
+  // Idle parallax: fine pointers only (touch has no hover to follow), off under reduced motion
+  // and on software WebGL (each pointer move would cost a full CPU-rendered frame).
   useEffect(() => {
     parTargetX.set(0)
     parTargetY.set(0)
-    if (reduced || !window.matchMedia('(pointer: fine)').matches) return
+    if (reduced || lowPower || !window.matchMedia('(pointer: fine)').matches) return
     const onMove = (e: PointerEvent) => {
       if (drag.current) return // never fight the drag: rotation must stay 1:1 with the pointer
+      if (!inViewRef.current) return // off screen: don't run the springs for a canvas nobody sees
       parTargetY.set((e.clientX / window.innerWidth - 0.5) * 0.2)
       parTargetX.set((e.clientY / window.innerHeight - 0.5) * 0.12)
     }
     window.addEventListener('pointermove', onMove, { passive: true })
     return () => window.removeEventListener('pointermove', onMove)
-  }, [reduced, parTargetX, parTargetY])
+  }, [reduced, lowPower, parTargetX, parTargetY])
 
   function absoluteAngles(e: ReactPointerEvent<HTMLDivElement>) {
     const r = e.currentTarget.getBoundingClientRect()
@@ -299,8 +350,10 @@ export function HeadphonesStage({ colorway, className }: StageProps) {
     }
   }
 
-  const bob = !reduced
-  const continuous = inView && bob
+  // The idle float is the only thing that needs a frame every tick; without it the canvas
+  // draws only when something changes (drag, release spring, colourway, parallax).
+  const bob = !reduced && !lowPower
+  const frameloop = !inView ? 'never' : bob ? 'always' : 'demand'
 
   return (
     <div
@@ -317,12 +370,24 @@ export function HeadphonesStage({ colorway, className }: StageProps) {
       aria-label={`STATIC headphones in ${colorway.name}. Drag to rotate.`}
     >
       <Canvas
-        dpr={[1, 2]}
-        frameloop={continuous ? 'always' : 'demand'}
+        // animation-performance: was [1, 2]. At 2× the 1040×792 stage is 3.3M pixels with MSAA;
+        // 1.5× is 44% fewer and indistinguishable on this matte, anti-aliased model.
+        dpr={[1, lowPower ? 1 : dpr]}
+        frameloop={frameloop}
+        // R3F re-measures the canvas on every scroll by default (for its pointer raycasting) and
+        // redraws each time. The drag uses DOM handlers on the wrapper, so scroll offsets aren't needed.
+        resize={{ scroll: false }}
         camera={{ position: [0, 0, 6.5], fov: 30 }}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: !lowPower, alpha: true, powerPreference: 'high-performance' }}
         className={styles.canvas}
       >
+        {/* After 3 up/down swings it settles on 1×, so the resolution never keeps flickering. */}
+        <PerformanceMonitor
+          flipflops={3}
+          onDecline={() => setDpr(1)}
+          onIncline={() => setDpr(1.5)}
+          onFallback={() => setDpr(1)}
+        />
         <Scene
           colorway={colorway}
           system={system}
@@ -332,6 +397,7 @@ export function HeadphonesStage({ colorway, className }: StageProps) {
           parY={parY}
           bob={bob}
           useGlb={hasGlb}
+          lowPower={lowPower}
           onFirstFrame={() => setFirstFrame(true)}
         />
       </Canvas>

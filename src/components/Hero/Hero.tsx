@@ -39,7 +39,11 @@ export function Hero() {
         Decoration: editorial label (fade only, 340ms). Static: nav, torn edge, grain.
       */}
       <div className={styles.poster}>
-        <h1 className={styles.headline}>
+        {/*
+          The two lines are blocks in a grid, so the accessible name joined them with no space
+          ("Hear theNoise"). A whitespace node between grid items isn't rendered, so the name is set here.
+        */}
+        <h1 className={styles.headline} aria-label={hero.lines.join(' ')}>
           <span className={styles.mask}>
             <Enter as="span" part="headline" className={styles.line}>
               {hero.lines[0]}

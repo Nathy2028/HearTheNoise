@@ -47,7 +47,7 @@ npx skills@latest add emilkowalski/skills
 
 ## Fotos
 
-Las fotos originales están en `photos/`. Para regenerar las versiones en blanco y negro con halftone (`public/photos/*.webp`), ejecuta:
+Las fotos originales están en `photos/` (la 04 sale de `SDADS.jpg`, porque `04.jpg` es una copia de `05.jpg`). Para regenerar las versiones en blanco y negro con halftone (`public/photos/*.webp`), ejecuta:
 
 ```bash
 npm run photos

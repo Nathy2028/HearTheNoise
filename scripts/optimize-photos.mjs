@@ -9,14 +9,28 @@
  * Run: npm run photos
  */
 import sharp from 'sharp'
-import { mkdir, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 const SRC = 'photos'
 const OUT = 'public/photos'
 const MANIFEST = 'src/data/photos.json'
-const MAX_W = 1600
-const KEEP_SIZE = new Set(['02.jpg']) // already small — never upscale or shrink it
+/**
+ * animation-performance: each photo is sized for its largest slot on screen at 2× density,
+ * not a blanket 1600px. Widths in CSS px: 04 ≈ 660 (50% of the 1320px board), 01 ≈ 345,
+ * 03 ≈ 250, 02 ≈ 172, the 05 print ≤ 560 and the 06 print ≈ 660. Anything bigger is bytes
+ * to download and pixels to decode that nobody sees. The dot screen is generated at the
+ * output size (cell = width / 110), so the halftone reads the same at any size.
+ */
+const PHOTOS = {
+  '01': { src: '01.jpg', width: 720 },
+  '02': { src: '02.jpg', width: 360 },
+  '03': { src: '03.jpg', width: 520 },
+  // photos/04.jpg is a byte-for-byte copy of 05.jpg; the dancers original is SDADS.jpg.
+  '04': { src: 'SDADS.jpg', width: 1320 },
+  '05': { src: '05.jpg', width: 1120 },
+  '06': { src: '06.jpg', width: 1320 },
+}
 const PAPER = [0xed, 0xea, 0xe2]
 const INK = [0x0a, 0x0a, 0x0a]
 const ANGLE = Math.PI / 4
@@ -30,10 +44,10 @@ function hash(a, b) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967295
 }
 
-async function halftone(file) {
-  let pipeline = sharp(path.join(SRC, file)).rotate()
-  if (!KEEP_SIZE.has(file)) pipeline = pipeline.resize({ width: MAX_W, withoutEnlargement: true })
-  const { data, info } = await pipeline
+async function halftone(key, { src, width }) {
+  const { data, info } = await sharp(path.join(SRC, src))
+    .rotate()
+    .resize({ width, withoutEnlargement: true })
     .grayscale()
     .toColourspace('b-w')
     .normalise()
@@ -87,21 +101,22 @@ async function halftone(file) {
     }
   }
 
-  const name = file.replace(/\.jpe?g$/i, '.webp')
+  const name = `${key}.webp`
+  // Lossless: a halftone is near-binary, so lossless WebP is smaller than lossy q82 and
+  // keeps the dots crisp (no ringing around each dot).
   const info2 = await sharp(out, { raw: { width: W, height: H, channels: 3 } })
-    .webp({ quality: 82, effort: 6 })
+    .webp({ lossless: true, effort: 6 })
     .toFile(path.join(OUT, name))
   return { name, width: W, height: H, bytes: info2.size }
 }
 
 await mkdir(OUT, { recursive: true })
 await mkdir(path.dirname(MANIFEST), { recursive: true })
-const files = (await readdir(SRC)).filter((f) => /\.jpe?g$/i.test(f)).sort()
 const manifest = {}
-for (const f of files) {
-  const r = await halftone(f)
-  manifest[r.name.replace('.webp', '')] = { src: `/photos/${r.name}`, width: r.width, height: r.height }
-  console.log(`${f} → ${r.name}  ${r.width}×${r.height}  ${(r.bytes / 1024).toFixed(0)} KB`)
+for (const [key, photo] of Object.entries(PHOTOS)) {
+  const r = await halftone(key, photo)
+  manifest[key] = { src: `/photos/${r.name}`, width: r.width, height: r.height }
+  console.log(`${photo.src} → ${r.name}  ${r.width}×${r.height}  ${(r.bytes / 1024).toFixed(0)} KB`)
 }
 await writeFile(MANIFEST, JSON.stringify(manifest, null, 2) + '\n')
 console.log(`wrote ${MANIFEST}`)
